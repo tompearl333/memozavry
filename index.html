@@ -2,39 +2,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Мемозавры</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#2b1a5e;--card:#fff7e0;--ink:#1c1033;--hot:#ff5da2;--go:#b8f23d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--card);font:16px system-ui,sans-serif;text-align:center;padding:16px 16px 90px}
-h1{margin:4px 0;font-size:44px}button{font:700 16px system-ui;border:3px solid var(--ink);border-radius:14px;background:var(--go);color:var(--ink);padding:12px 16px;box-shadow:0 4px 0 var(--ink)}
-button:active{transform:translateY(3px);box-shadow:none}button:disabled{opacity:.5}
-#tap{font-size:110px;width:200px;height:200px;border-radius:50%;background:var(--hot);margin:20px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c{background:var(--card);color:var(--ink);border-radius:12px;padding:8px;font-size:13px}.c b{display:block;font-size:40px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:var(--ink)}nav button{flex:1}
-#msg{min-height:48px;font-size:18px}
+*{box-sizing:border-box}body{margin:0;background:#2b1a5e;color:#fff7e0;font:16px system-ui,sans-serif;text-align:center;padding:16px 12px 100px}
+h1{margin:4px 0;font-size:40px}button{font:700 15px system-ui;border:3px solid #1c1033;border-radius:14px;background:#b8f23d;color:#1c1033;padding:10px}
+button:disabled{opacity:.5}#tap{font-size:100px;width:190px;height:190px;border-radius:50%;background:#ff5da2;margin:14px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c{background:#fff7e0;color:#1c1033;border-radius:12px;padding:8px;font-size:12px}.c b{display:block;font-size:36px}
+.m{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.m button{height:56px;font-size:24px;background:#fff7e0;opacity:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#1c1033}nav button{flex:1;font-size:12px;padding:10px 2px}
+#msg{min-height:40px;font-size:17px}
 </style></head><body>
-<h1 id="coins"></h1><div id="income"></div><p id="msg" aria-live="polite"></p><main id="view"></main>
-<nav><button data-t="farm">Ферма</button><button data-t="cases">Кейсы</button><button data-t="battle">Батл</button></nav>
+<h1 id="coins"></h1><div id="income"></div><p id="msg"></p><main id="view"></main>
+<nav><button data-t="farm">Ферма</button><button data-t="cases">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="mines">Мины</button><button data-t="battle">Батл</button></nav>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const P=[["🦖","Тирамизавр",1,50],["🐸","Квакуччино",2,25],["🦩","Фламинголло",5,14],["🐙","Осьминожелло",12,8],["🦄","Единорожини",40,3]];
-let s={c:100,p:[0,0,0,0,0]},tab="farm";
+const P=[["🦖","Тирамизавр",1,50,20],["🐸","Квакуччино",2,25,40],["🦩","Фламинголло",5,14,100],["🐙","Осьминожелло",12,8,240],["🦄","Единорожини",40,3,800]];
+let s={c:100,p:[0,0,0,0,0]},tab="farm",M=null;
 try{s=JSON.parse(localStorage.getItem("memo"))||s}catch(e){}
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t;
 const inc=()=>s.p.reduce((a,n,i)=>a+n*P[i][2],0);
-function hud(){$("coins").textContent=Math.floor(s.c)+" 🪙";$("income").textContent="+"+inc()+" в секунду";try{localStorage.setItem("memo",JSON.stringify(s))}catch(e){}
-document.querySelectorAll("[data-cost]").forEach(b=>b.disabled=s.c<b.dataset.cost)}
+function hud(){$("coins").textContent=Math.floor(s.c)+" 🪙";$("income").textContent="+"+inc()+" в секунду";try{localStorage.setItem("memo",JSON.stringify(s))}catch(e){}}
 function roll(){let r=Math.random()*100;return P.findIndex(p=>(r-=p[3])<0)}
+const btn=(a,t,off)=>`<button data-a="${a}" ${off?"disabled":""}>${t}</button>`;
 function draw(){
-const own=P.map((p,i)=>`<div class="c"><b>${p[0]}</b>${p[1]}<br>×${s.p[i]}, +${p[2]}/с</div>`).join("");
-$("view").innerHTML={
-farm:`<button id="tap" aria-label="Тапнуть">🥚</button><div class="g">${own}</div>`,
-cases:`<p>Яйцо с питомцем за 100 монет</p><button id="open" data-cost="100">Открыть яйцо</button><p>Шансы:<br>${P.map(p=>p[0]+" "+p[3]+"%").join(", ")}</p>`,
-battle:`<p>Твой лучший питомец против случайного. Победа даёт 60 монет, проигрыш ничего не отнимает.</p><button id="fight">В бой</button>`}[tab];
-if($("tap"))$("tap").onclick=()=>{s.c+=1;tg?.HapticFeedback?.impactOccurred("light");hud()};
-if($("open"))$("open").onclick=()=>{if(s.c<100)return;s.c-=100;const i=roll();s.p[i]++;$("msg").textContent="Выпал "+P[i][0]+" "+P[i][1];hud()};
-if($("fight"))$("fight").onclick=e=>{const me=s.p.reduce((a,n,i)=>n?i:a,-1);if(me<0){$("msg").textContent="Сначала открой яйцо во вкладке «Кейсы»";return}
-const b=e.target;b.disabled=true;const en=roll(),a=(me+1)*Math.random(),d=(en+1)*Math.random();
-$("msg").textContent=P[me][0]+" ⚔️ "+P[en][0];setTimeout(()=>{if(a>=d)s.c+=60;$("msg").textContent=a>=d?"Победа! +60 монет":"Проигрыш. Попробуй ещё";b.disabled=false;hud()},900)};
-hud()}
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;$("msg").textContent="";draw()});
+let h="";
+if(tab=="farm")h=`<button id="tap" data-a="tap">🥚</button><div class="g">${P.map((p,i)=>`<div class="c"><b>${p[0]}</b>${p[1]}<br>×${s.p[i]}<br>${btn("sell:"+i,"Сдать за "+p[4],!s.p[i])}</div>`).join("")}</div>`;
+if(tab=="cases")h=`<p>Яйцо с питомцем за 100 монет</p>${btn("open","Открыть яйцо")}<p>${P.map(p=>p[0]+" "+p[3]+"%").join(", ")}</p>`;
+if(tab=="up")h=`<p>Рискни питомцем, чтобы получить следующего. При неудаче он пропадает.</p>${[0,1,2,3].map(i=>`<p>${btn("up:"+i,P[i][0]+" → "+P[i+1][0]+" шанс "+Math.round(90*P[i][4]/P[i+1][4])+"%",!s.p[i])}</p>`).join("")}`;
+if(tab=="mines")h=M&&!M.end?`<div class="m">${[...Array(25).keys()].map(i=>btn("cell:"+i,M.open.has(i)?"💎":"")).join("")}</div>${btn("cash","Забрать "+M.win,!M.open.size)}`:`${M?`<div class="m">${[...Array(25).keys()].map(i=>btn("none",M.bombs.has(i)?"💣":"💎")).join("")}</div>`:"<p>Открывай клетки и забери выигрыш, пока не попал на мину. На поле 3 мины.</p>"}${btn("start","Играть за 50 монет")}`;
+if(tab=="battle")h=`<p>Твой лучший питомец против случайного. Победа даёт 60 монет.</p>${btn("fight","В бой")}`;
+$("view").innerHTML=h;hud()}
+function act(a){
+const [k,v]=a.split(":"),i=+v;
+if(k=="tap"){s.c++;tg?.HapticFeedback?.impactOccurred("light");return hud()}
+if(k=="sell"&&s.p[i]){s.p[i]--;s.c+=P[i][4];say("Питомец сдан")}
+if(k=="open"){if(s.c<100)return say("Не хватает монет");s.c-=100;const n=roll();s.p[n]++;say("Выпал "+P[n][0]+" "+P[n][1])}
+if(k=="up"&&s.p[i]){s.p[i]--;if(Math.random()<.9*P[i][4]/P[i+1][4]){s.p[i+1]++;say("Успех! "+P[i+1][0])}else say("Не повезло, питомец пропал")}
+if(k=="start"){if(s.c<50)return say("Не хватает монет");s.c-=50;const b=new Set();while(b.size<3)b.add(Math.random()*25|0);M={bombs:b,open:new Set(),x:1,win:50};say("")}
+if(k=="cell"&&M&&!M.open.has(i)){if(M.bombs.has(i)){M.end=1;say("💥 Мина!")}else{M.x*=(25-M.open.size)/(22-M.open.size);M.open.add(i);M.win=Math.floor(47*M.x);if(M.open.size==22)return act("cash")}}
+if(k=="cash"&&M&&!M.end){s.c+=M.win;M.end=1;say("Забрал "+M.win+" монет")}
+if(k=="fight"){const me=s.p.reduce((x,n,j)=>n?j:x,-1);if(me<0)return say("Сначала открой яйцо");const en=roll(),w=(me+1)*Math.random()>=(en+1)*Math.random();if(w)s.c+=60;say(P[me][0]+" ⚔️ "+P[en][0]+(w?" Победа! +60":" Проигрыш"))}
+draw()}
+$("view").onclick=e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a)};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;say("");draw()});
 setInterval(()=>{s.c+=inc();hud()},1000);draw();
 </script></body></html>
