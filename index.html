@@ -2,75 +2,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Мемозавры</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#2b1a5e;color:#fff7e0;font:16px system-ui,sans-serif;text-align:center;padding:16px 12px 100px}
-h1{margin:4px 0;font-size:40px}button{font:700 15px system-ui;border:3px solid #1c1033;border-radius:14px;background:#b8f23d;color:#1c1033;padding:10px}
-button:disabled{opacity:.5}#tap{font-size:100px;width:190px;height:190px;border-radius:50%;background:#ff5da2;margin:14px}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c{background:#fff7e0;color:#1c1033;border-radius:12px;padding:8px;font-size:12px}.c b{display:block;font-size:36px}
-.m{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.m button{height:56px;font-size:24px;background:#fff7e0;opacity:1}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#1c1033}nav button{flex:1;font-size:12px;padding:10px 2px}
-#msg{min-height:40px;font-size:17px}
+*{box-sizing:border-box}body{margin:0;background:#0f1220;color:#fff;font:15px system-ui,sans-serif;text-align:center;padding:12px 10px 90px}
+button,select{font:700 14px system-ui;border:0;border-radius:12px;background:#a5df22;color:#111;padding:10px}
+select{width:100%;background:#fff;margin:4px 0}button:disabled{opacity:.4}
+img{width:1.4em;height:1.4em;object-fit:cover;border-radius:20%;vertical-align:middle}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c{background:#1b2033;border-radius:14px;padding:8px;border-bottom:4px solid;font-size:12px}.c b{display:block;font-size:36px}.c button{width:100%;margin-top:6px;font-size:12px;padding:7px 2px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#171b2b}nav button{flex:1;padding:10px 2px;font-size:13px}
+.reel{position:relative;overflow:hidden;background:#1b2033;border-radius:14px;padding:10px 0}.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#facc15}
+.strip{display:flex;margin-left:50%}.strip div{flex:0 0 90px;height:90px;font-size:46px;line-height:86px;border-bottom:5px solid}
+.wheel{position:relative;width:230px;height:230px;border-radius:50%;margin:14px auto}.wheel:after{content:"";position:absolute;inset:28px;border-radius:50%;background:#0f1220}
+.arrow{position:absolute;inset:0;z-index:1}.arrow:after{content:"▼";position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:30px}
+.m{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.m button{height:54px;font-size:22px;background:#5a3bc4;opacity:1}
+#msg{min-height:22px}small{opacity:.6}
 </style></head><body>
-<h1 id="coins"></h1><div id="income"></div><p id="msg"></p><main id="view"></main>
-<nav><button data-t="farm">Ферма</button><button data-t="cases">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="mines">Мины</button><button data-t="battle">Батл</button></nav>
+<h2 id="coins"></h2><div id="admin" hidden></div><p id="msg"></p><main id="view"></main>
+<p><small>Фото: Wikipedia / Wikimedia Commons</small></p>
+<nav><button data-t="cases">Кейсы</button><button data-t="up">Апгрейд</button><button data-t="mines">Мины</button><button data-t="inv">Инвентарь</button></nav>
 <script>
+const ADMIN=0;
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const P=[["🦖","Тирамизавр",1,50,20],["🐸","Квакуччино",2,25,40],["🦩","Фламинголло",5,14,100],["🐙","Осьминожелло",12,8,240],["🦄","Единорожини",40,3,800]];
-let s={c:100,p:[0,0,0,0,0]},tab="farm",M=null;
-try{s=JSON.parse(localStorage.getItem("memo"))||s}catch(e){}
-const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t;
-const inc=()=>s.p.reduce((a,n,i)=>a+n*P[i][2],0);
-function hud(){$("coins").textContent=Math.floor(s.c)+" 🪙";$("income").textContent="+"+inc()+" в секунду";try{localStorage.setItem("memo",JSON.stringify(s))}catch(e){}}
-function roll(){let r=Math.random()*100;return P.findIndex(p=>(r-=p[3])<0)}
+const E="🐭 🐹 🐰 🐸 🐔 🐧 🦆 🦉 🐢 🦀 🐙 🐬 🦩 🐼 🦊 🦁 🐯 🦒 🐘 🐳".split(" ");
+const N="Мышелатте,Хомячини,Зайцерони,Квакуччино,Курабьетта,Пингвинчелло,Уткалини,Совиоли,Черепиццо,Крабонара,Осьминожелло,Дельфинетти,Фламинголло,Пандаротта,Лисаньета,Левиоли,Тигрессо,Жирафини,Слонелло,Китарини".split(",");
+const PHOTO="Mouse,Hamster,Rabbit,Frog,Chicken,Penguin,Duck,Owl,Turtle,Crab,Octopus,Dolphin,Flamingo,Giant panda,Red fox,Lion,Tiger,Giraffe,Elephant,Blue whale".split(",");
+const V=[20,40,70,120,200,320,500,750,1100,1600,2300,3100,4000,5000,6000,7000,8000,9000,10000,11000];
+const CASES=[100,200,350,500,1000,1500,2500,4000,6000,10000];
+const CN="Травяной,Лесной,Речной,Морской,Ледяной,Огненный,Грозовой,Звёздный,Золотой,Легендарный".split(",");
+const col=i=>["#888","#4ade80","#38bdf8","#c084fc","#facc15"][i/4|0];
+let s={c:500,p:Array(20).fill(0)},tab="cases",cs=0,from=-1,to=-1,M=null,busy=false;
+try{s=JSON.parse(localStorage.getItem("memo2"))||s}catch(e){}
+const $=i=>document.getElementById(i),say=t=>$("msg").innerHTML=t;
 const btn=(a,t,off)=>`<button data-a="${a}" ${off?"disabled":""}>${t}</button>`;
+const card=(i,x="")=>`<div class="c" style="border-color:${col(i)}"><b>${E[i]}</b>${N[i]}<br>${V[i]} 🪙${x}</div>`;
+function hud(){$("coins").textContent=Math.floor(s.c)+" 🪙";try{localStorage.setItem("memo2",JSON.stringify(s))}catch(e){}}
+function odds(cost){let lo=-8,hi=8,w;for(let n=0;n<50;n++){const k=(lo+hi)/2;w=V.map(v=>v**-k);const t=w.reduce((a,b)=>a+b);w=w.map(x=>x/t);w.reduce((a,x,i)=>a+x*V[i],0)>cost*.9?lo=k:hi=k}return w}
+function pick(w){let r=Math.random();const i=w.findIndex(x=>(r-=x)<0);return i<0?19:i}
+const own=()=>E.map((e,i)=>i).filter(i=>s.p[i]);
+const opts=(list,sel)=>list.map(i=>`<option value="${i}" ${i===sel?"selected":""}>${N[i]} (${V[i]})</option>`).join("");
+const chance=()=>.9*V[from]/V[to];
+const mult=k=>{let x=.95;for(let n=0;n<k;n++)x*=(25-n)/(22-n);return x};
 function draw(){
-let h="";
-if(tab=="farm")h=`<button id="tap" data-a="tap">🥚</button><div class="g">${P.map((p,i)=>`<div class="c"><b>${p[0]}</b>${p[1]}<br>×${s.p[i]}<br>${btn("sell:"+i,"Сдать за "+p[4],!s.p[i])}</div>`).join("")}</div>`;
-if(tab=="cases")h=`<p>Яйцо с питомцем за 100 монет</p>${btn("open","Открыть яйцо")}<p>${P.map(p=>p[0]+" "+p[3]+"%").join(", ")}</p>`;
-if(tab=="up")h=`<p>Рискни питомцем, чтобы получить следующего. При неудаче он пропадает.</p>${[0,1,2,3].map(i=>`<p>${btn("up:"+i,P[i][0]+" → "+P[i+1][0]+" шанс "+Math.round(90*P[i][4]/P[i+1][4])+"%",!s.p[i])}</p>`).join("")}`;
-if(tab=="mines")h=M&&!M.end?`<div class="m">${[...Array(25).keys()].map(i=>btn("cell:"+i,M.open.has(i)?"💎":"")).join("")}</div>${btn("cash","Забрать "+M.win,!M.open.size)}`:`${M?`<div class="m">${[...Array(25).keys()].map(i=>btn("none",M.bombs.has(i)?"💣":"💎")).join("")}</div>`:"<p>Открывай клетки и забери выигрыш, пока не попал на мину. На поле 3 мины.</p>"}${btn("start","Играть за 50 монет")}`;
-if(tab=="battle")h=`<p>Твой лучший питомец против случайного. Победа даёт 60 монет.</p>${btn("fight","В бой")}`;
+let h="";const o=own();
+if(!o.includes(from))from=o.length?o[0]:-1;
+if(tab=="cases"){const w=odds(CASES[cs]);h=`<div class="g">${CASES.map((c,i)=>btn("case:"+i,CN[i]+"<br>"+c,i==cs)).join("")}</div><p>${btn("open","Открыть за "+CASES[cs],s.c<CASES[cs])} ${s.c<100?btn("bonus","+500 бесплатно"):""}</p><div class="g">${E.map((e,i)=>card(i,"<br>"+(w[i]*100).toFixed(1)+"%")).join("")}</div>`}
+if(tab=="up"){const t=E.map((e,i)=>i).filter(i=>V[i]>V[from]);if(!t.includes(to))to=t.length?t[0]:-1;
+h=from<0||to<0?"<p>Нужен питомец, которого можно улучшить. Открой кейс.</p>":`<p>Ставишь ${E[from]}</p><select id="from">${opts(o,from)}</select><p>Хочешь получить ${E[to]}</p><select id="to">${opts(t,to)}</select><div class="wheel" style="background:conic-gradient(#22c55e 0 ${chance()*100}%,#ef4444 0)"><div class="arrow"></div></div><p>Шанс ${(chance()*100).toFixed(1)}%</p>${btn("spin","Крутить")}`}
+if(tab=="mines"){const live=M&&!M.end;
+h=live?`<p>${E[M.pet]} x${mult(M.open.size).toFixed(2)}</p><div class="m">${[...Array(25).keys()].map(i=>btn("cell:"+i,M.open.has(i)?"💎":"")).join("")}</div>${btn("cash","Забрать "+Math.floor(V[M.pet]*mult(M.open.size)),!M.open.size)}`
+:`${M?`<div class="m">${[...Array(25).keys()].map(i=>btn("x",M.bombs.has(i)?"💣":"💎")).join("")}</div>`:""}${from<0?"<p>Нужен питомец для ставки. Открой кейс.</p>":`<p>Кого ставишь? ${E[from]} На поле 3 мины.</p><select id="from">${opts(o,from)}</select><p>${btn("start","Играть")}</p>`}`}
+if(tab=="inv")h=o.length?`<div class="g">${o.map(i=>card(i," ×"+s.p[i]+btn("sell:"+i,"Продать"))).join("")}</div>`:"<p>Пока пусто. Открой кейс.</p>";
 $("view").innerHTML=h;hud()}
+function spin(el,css,done){busy=true;el.getBoundingClientRect();el.style.transition="transform 4s cubic-bezier(.1,.7,.1,1)";el.style.transform=css;setTimeout(()=>{done();tg?.HapticFeedback?.impactOccurred("heavy");setTimeout(()=>{busy=false;draw()},1500)},4100)}
 function act(a){
-const [k,v]=a.split(":"),i=+v;
-if(k=="tap"){s.c++;tg?.HapticFeedback?.impactOccurred("light");return hud()}
-if(k=="sell"&&s.p[i]){s.p[i]--;s.c+=P[i][4];say("Питомец сдан")}
-if(k=="open"){if(s.c<100)return say("Не хватает монет");s.c-=100;const n=roll();s.p[n]++;say("Выпал "+P[n][0]+" "+P[n][1])}
-if(k=="up"&&s.p[i]){s.p[i]--;if(Math.random()<.9*P[i][4]/P[i+1][4]){s.p[i+1]++;say("Успех! "+P[i+1][0])}else say("Не повезло, питомец пропал")}
-if(k=="start"){if(s.c<50)return say("Не хватает монет");s.c-=50;const b=new Set();while(b.size<3)b.add(Math.random()*25|0);M={bombs:b,open:new Set(),x:1,win:50};say("")}
-if(k=="cell"&&M&&!M.open.has(i)){if(M.bombs.has(i)){M.end=1;say("💥 Мина!")}else{M.x*=(25-M.open.size)/(22-M.open.size);M.open.add(i);M.win=Math.floor(47*M.x);if(M.open.size==22)return act("cash")}}
-if(k=="cash"&&M&&!M.end){s.c+=M.win;M.end=1;say("Забрал "+M.win+" монет")}
-if(k=="fight"){const me=s.p.reduce((x,n,j)=>n?j:x,-1);if(me<0)return say("Сначала открой яйцо");const en=roll(),w=(me+1)*Math.random()>=(en+1)*Math.random();if(w)s.c+=60;say(P[me][0]+" ⚔️ "+P[en][0]+(w?" Победа! +60":" Проигрыш"))}
+if(busy)return;const [k,v]=a.split(":"),i=+v;
+if(k=="case")cs=i;
+if(k=="bonus"&&s.c<100)s.c+=500;
+if(k=="sell"&&s.p[i]){s.p[i]--;s.c+=V[i]}
+if(k=="open"&&s.c>=CASES[cs]){const w=odds(CASES[cs]),win=pick(w);s.c-=CASES[cs];s.p[win]++;hud();say("Крутим...");
+$("view").innerHTML=`<div class="reel"><div class="strip">${[...Array(30).keys()].map(n=>{const j=n==25?win:pick(w);return `<div style="border-color:${col(j)}">${E[j]}</div>`}).join("")}</div></div>`;
+return spin(document.querySelector(".strip"),`translateX(-${2265+Math.random()*60}px)`,()=>say("Выпал "+E[win]+" "+N[win]))}
+if(k=="spin"&&s.p[from]&&to>=0){const r=Math.random(),win=r<chance(),t=to;s.p[from]--;if(win)s.p[t]++;hud();say("Крутим...");
+return spin(document.querySelector(".arrow"),`rotate(${1800+r*360}deg)`,()=>say(win?"Залетело! "+E[t]+" "+N[t]:"Мимо"))}
+if(k=="start"&&s.p[from]){s.p[from]--;const b=new Set();while(b.size<3)b.add(Math.random()*25|0);M={pet:from,bombs:b,open:new Set()};say("")}
+if(k=="cell"&&M&&!M.end&&!M.open.has(i)){if(M.bombs.has(i)){M.end=1;say("💥 Мина! Питомец потерян")}else{M.open.add(i);if(M.open.size==22)return act("cash")}}
+if(k=="cash"&&M&&!M.end&&M.open.size){const win=Math.floor(V[M.pet]*mult(M.open.size));s.c+=win;M.end=1;say("Забрал "+win+" 🪙")}
 draw()}
 $("view").onclick=e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a)};
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;say("");draw()});
-setInterval(()=>{s.c+=inc();hud()},1000);draw();
+$("view").onchange=e=>{if(busy)return;if(e.target.id=="from")from=+e.target.value;if(e.target.id=="to")to=+e.target.value;draw()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(busy)return;tab=b.dataset.t;say("");draw()});
+$("admin").innerHTML=`<button data-m="1000">+1000</button> <button data-m="100000">+100000</button><select id="ap"><option value="">Выдать питомца</option>${opts(E.map((e,i)=>i))}</select><button data-z="1">Сброс</button>`;
+$("coins").onclick=()=>{const id=tg?.initDataUnsafe?.user?.id;if(id&&id===ADMIN)$("admin").hidden=!$("admin").hidden;else say("Твой ID: "+(id||"открой из бота"))};
+$("admin").onclick=e=>{if(busy)return;const d=e.target.dataset;if(d.m)s.c+=+d.m;if(d.z){s={c:500,p:Array(20).fill(0)};M=null}draw()};
+$("admin").onchange=e=>{if(!busy&&e.target.value){s.p[+e.target.value]++;e.target.value="";draw()}};
+PHOTO.forEach(async(title,i)=>{try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));const url=(await r.json()).thumbnail.source;E[i]=`<img src='${url}' alt=''>`;if(!busy)draw()}catch(e){}});
+draw();
 </script></body></html>
-<style>
-body{background:#0f1220}
-.c{background:#1b2033;color:#fff;border-bottom:4px solid #888}
-.c:nth-child(2){border-color:#4ade80}.c:nth-child(3){border-color:#38bdf8}
-.c:nth-child(4){border-color:#c084fc}.c:nth-child(5){border-color:#facc15}
-nav{background:#171b2b}
-.reel{position:relative;overflow:hidden;background:#1b2033;border-radius:14px;padding:10px 0;margin:12px 0}
-.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#facc15}
-.strip{display:flex;margin-left:50%}
-.strip div{flex:0 0 90px;height:90px;font-size:48px;line-height:86px;border-bottom:5px solid}
-</style>
-<script>
-const COL=["#888","#4ade80","#38bdf8","#c084fc","#facc15"],old=act;
-let busy=false;
-act=function(a){
-if(a!=="open")return old(a);
-if(busy)return;
-if(s.c<100)return say("Не хватает монет");
-busy=true;s.c-=100;
-const win=roll();s.p[win]++;hud();say("Крутим...");
-$("view").innerHTML="<div class='reel'><div class='strip'>"+[...Array(30).keys()].map(i=>{const n=i===25?win:roll();return "<div style='border-color:"+COL[n]+"'>"+P[n][0]+"</div>"}).join("")+"</div></div>";
-const t=document.querySelector(".strip");
-t.getBoundingClientRect();
-t.style.transition="transform 4s cubic-bezier(.1,.7,.1,1)";
-t.style.transform="translateX(-"+(25*90+15+Math.random()*60)+"px)";
-setTimeout(()=>{say("Выпал "+P[win][0]+" "+P[win][1]);tg?.HapticFeedback?.notificationOccurred("success");
-setTimeout(()=>{busy=false;draw()},1500)},4100);
-};
-</script>
