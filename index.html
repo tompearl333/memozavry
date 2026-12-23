@@ -45,3 +45,32 @@ $("view").onclick=e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a)
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;say("");draw()});
 setInterval(()=>{s.c+=inc();hud()},1000);draw();
 </script></body></html>
+<style>
+body{background:#0f1220}
+.c{background:#1b2033;color:#fff;border-bottom:4px solid #888}
+.c:nth-child(2){border-color:#4ade80}.c:nth-child(3){border-color:#38bdf8}
+.c:nth-child(4){border-color:#c084fc}.c:nth-child(5){border-color:#facc15}
+nav{background:#171b2b}
+.reel{position:relative;overflow:hidden;background:#1b2033;border-radius:14px;padding:10px 0;margin:12px 0}
+.reel:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#facc15}
+.strip{display:flex;margin-left:50%}
+.strip div{flex:0 0 90px;height:90px;font-size:48px;line-height:86px;border-bottom:5px solid}
+</style>
+<script>
+const COL=["#888","#4ade80","#38bdf8","#c084fc","#facc15"],old=act;
+let busy=false;
+act=function(a){
+if(a!=="open")return old(a);
+if(busy)return;
+if(s.c<100)return say("Не хватает монет");
+busy=true;s.c-=100;
+const win=roll();s.p[win]++;hud();say("Крутим...");
+$("view").innerHTML="<div class='reel'><div class='strip'>"+[...Array(30).keys()].map(i=>{const n=i===25?win:roll();return "<div style='border-color:"+COL[n]+"'>"+P[n][0]+"</div>"}).join("")+"</div></div>";
+const t=document.querySelector(".strip");
+t.getBoundingClientRect();
+t.style.transition="transform 4s cubic-bezier(.1,.7,.1,1)";
+t.style.transform="translateX(-"+(25*90+15+Math.random()*60)+"px)";
+setTimeout(()=>{say("Выпал "+P[win][0]+" "+P[win][1]);tg?.HapticFeedback?.notificationOccurred("success");
+setTimeout(()=>{busy=false;draw()},1500)},4100);
+};
+</script>
